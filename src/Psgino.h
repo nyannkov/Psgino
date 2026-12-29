@@ -17,6 +17,14 @@
  */
 class Psgino {
 public:
+    using WriteCallback = void (*)(uint8_t addr, uint8_t data, void *user_data);
+    using ResetCallback = void (*)(void *user_data);
+    using UserCallback  = void (*)(uint8_t ch, int32_t params, void *user_data);
+
+    using LegacyWriteCallback = void (*)(uint8_t addr, uint8_t data);
+    using LegacyResetCallback = void (*)();
+    using LegacyUserCallback  = void (*)(uint8_t ch, int32_t params);
+
     /**
      * @brief Default constructor for Psgino.
      */
@@ -34,10 +42,10 @@ public:
      * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
      */
     Psgino(
-            void (*write)(uint8_t addr, uint8_t data),
+            LegacyWriteCallback write,
             float fs_clock,
             uint16_t proc_freq = PsgCtrl::DEFAULT_PROC_FREQ,
-            void (*reset)() = nullptr
+            LegacyResetCallback reset = nullptr
     );
 
     /**
@@ -84,7 +92,7 @@ public:
      * @param cb Function pointer for the user callback.
      */
     void SetUserCallback(
-            void (*cb)(uint8_t ch, int32_t param)
+            LegacyUserCallback cb
     );
 
     /**
@@ -151,10 +159,10 @@ public:
      * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
      */
     virtual void Initialize(
-            void (*write)(uint8_t addr, uint8_t data),
+            LegacyWriteCallback write,
             float fs_clock,
             uint16_t proc_freq = PsgCtrl::DEFAULT_PROC_FREQ,
-            void (*reset)() = nullptr
+            LegacyResetCallback reset = nullptr
     );
 
     /**
@@ -229,10 +237,10 @@ public:
      * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
      */
     PsginoZ(
-            void (*write)(uint8_t addr, uint8_t data),
+            LegacyWriteCallback write,
             float fs_clock,
             uint16_t proc_freq = PsgCtrl::DEFAULT_PROC_FREQ,
-            void (*reset)() = nullptr
+            LegacyResetCallback reset = nullptr
     );
 
     /**
@@ -271,7 +279,7 @@ public:
      * @param cb Function pointer for the user callback.
      */
     void SetSeUserCallback(
-            void (*cb)(uint8_t ch, int32_t param)
+            LegacyUserCallback cb
     );
 
     /**
@@ -322,10 +330,10 @@ public:
      * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
      */
     void Initialize(
-            void (*write)(uint8_t addr, uint8_t data),
+            LegacyWriteCallback write,
             float fs_clock,
             uint16_t proc_freq = PsgCtrl::DEFAULT_PROC_FREQ,
-            void (*reset)() = nullptr
+            LegacyResetCallback reset = nullptr
     ) override;
 
     /**

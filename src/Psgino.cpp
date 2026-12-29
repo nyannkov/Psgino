@@ -16,10 +16,10 @@ Psgino::Psgino() {
 }
 
 Psgino::Psgino(
-        void (*write)(uint8_t addr, uint8_t data),
+        LegacyWriteCallback write,
         float fs_clock,
         uint16_t proc_freq,
-        void (*reset)()
+        LegacyResetCallback reset
 ) {
 
     Psgino::Initialize(write, fs_clock, proc_freq, reset);
@@ -62,7 +62,7 @@ Psgino::PlayStatus Psgino::GetStatus() {
 }
 
 void Psgino::SetUserCallback(
-        void (*cb)(uint8_t ch, int32_t params)
+        LegacyUserCallback cb
 ) {
 
     PsgCtrl::set_user_callback(this->slot0, cb);
@@ -89,10 +89,10 @@ int16_t Psgino::GetFrequencyShiftDegrees() const {
 }
 
 void Psgino::Initialize(
-        void (*write)(uint8_t addr, uint8_t data),
+        LegacyWriteCallback write,
         float fs_clock,
         uint16_t proc_freq,
-        void (*reset)()
+        LegacyResetCallback reset
 ) {
 
     this->p_write = write;
@@ -163,10 +163,10 @@ PsginoZ::PsginoZ() : Psgino() {
 }
 
 PsginoZ::PsginoZ(
-        void (*write)(uint8_t addr, uint8_t data),
+        LegacyWriteCallback write,
         float fs_clock,
         uint16_t proc_freq,
-        void (*reset)()
+        LegacyResetCallback reset
 ) : Psgino(write, fs_clock, proc_freq, reset) {
 
     PsgCtrl::init_slot(
@@ -218,7 +218,7 @@ void PsginoZ::StopSe() {
 }
 
 void PsginoZ::SetSeUserCallback(
-        void (*cb)(uint8_t ch, int32_t params)
+        LegacyUserCallback cb
 ) {
 
     PsgCtrl::set_user_callback(this->slot1, cb);
@@ -245,10 +245,10 @@ int16_t PsginoZ::GetSeFrequencyShiftDegrees() const {
 }
 
 void PsginoZ::Initialize(
-        void (*write)(uint8_t addr, uint8_t data),
+        LegacyWriteCallback write,
         float fs_clock,
         uint16_t proc_freq,
-        void (*reset)()
+        LegacyResetCallback reset
 ) {
 
     Psgino::Initialize(write, fs_clock, proc_freq, reset);
