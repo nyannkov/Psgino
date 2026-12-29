@@ -34,6 +34,26 @@ public:
      * @brief Parameterized constructor for Psgino.
      * 
      * @param write Function pointer for writing data to the PSG.
+     * @param reset Function pointer for resetting the PSG.
+     * @param user_data User-defined context pointer passed to `write` and `reset` callbacks (may be nullptr).
+     * @param fs_clock The system clock frequency of the PSG.
+     * @param proc_freq The processing frequency in Hertz (Hz), default is `PsgCtrl::DEFAULT_PROC_FREQ`.
+     * 
+     * The `reset` function pointer, if provided, will be called during the execution of the `Reset()` method.
+     * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
+     */
+    Psgino(
+            WriteCallback write,
+            ResetCallback reset,
+            void *user_data,
+            float fs_clock,
+            uint16_t proc_freq = PsgCtrl::DEFAULT_PROC_FREQ
+    );
+
+    /**
+     * @brief Parameterized constructor for Psgino.
+     * 
+     * @param write Function pointer for writing data to the PSG.
      * @param fs_clock The system clock frequency of the PSG.
      * @param proc_freq The processing frequency in Hertz (Hz), default is `PsgCtrl::DEFAULT_PROC_FREQ`.
      * @param reset Function pointer for resetting the PSG (default is nullptr).
@@ -41,6 +61,7 @@ public:
      * The `reset` function pointer, if provided, will be called during the execution of the `Reset()` method.
      * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
      */
+    [[deprecated("Use Psgino(WriteCallback, ResetCallback, void*, float, uint16_t) instead; will be removed in v2.0.0.")]]
     Psgino(
             LegacyWriteCallback write,
             float fs_clock,
@@ -151,6 +172,26 @@ public:
      * @brief Initializes the PSG with the given parameters.
      * 
      * @param write Function pointer for writing data to the PSG.
+     * @param reset Function pointer for resetting the PSG.
+     * @param user_data User-defined context pointer passed to `write` and `reset` callbacks (may be nullptr).
+     * @param fs_clock The system clock frequency of the PSG.
+     * @param proc_freq The processing frequency in Hertz (Hz), default is `PsgCtrl::DEFAULT_PROC_FREQ`.
+     * 
+     * The `reset` function pointer, if provided, will be called during the execution of the `Reset()` method.
+     * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
+     */
+    virtual void Initialize(
+            WriteCallback write,
+            ResetCallback reset,
+            void *user_data,
+            float fs_clock,
+            uint16_t proc_freq = PsgCtrl::DEFAULT_PROC_FREQ
+    );
+
+    /**
+     * @brief Initializes the PSG with the given parameters.
+     * 
+     * @param write Function pointer for writing data to the PSG.
      * @param fs_clock The system clock frequency of the PSG.
      * @param proc_freq The processing frequency in Hertz (Hz), default is `PsgCtrl::DEFAULT_PROC_FREQ`.
      * @param reset Function pointer for resetting the PSG (default is nullptr).
@@ -158,6 +199,7 @@ public:
      * The `reset` function pointer, if provided, will be called during the execution of the `Reset()` method.
      * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
      */
+    [[deprecated("Use Initialize(WriteCallback, ResetCallback, void*, float, uint16_t) instead; will be removed in v2.0.0.")]]
     virtual void Initialize(
             LegacyWriteCallback write,
             float fs_clock,
@@ -187,12 +229,22 @@ protected:
     /** 
      * @brief Function pointer for writing data to the PSG.
      */
-    void (*p_write)(uint8_t addr, uint8_t data);
+    WriteCallback p_write;
+
+    /** 
+     * @brief Context pointer passed to `p_write` (may be nullptr).
+     */
+    void *p_write_context;
 
     /** 
      * @brief Function pointer for resetting the PSG.
      */
-    void (*p_reset)();
+    ResetCallback p_reset;
+
+    /** 
+     * @brief Context pointer passed to `p_reset` (may be nullptr).
+     */
+    void *p_reset_context;
 
 private:
     /** 
