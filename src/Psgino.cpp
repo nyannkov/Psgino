@@ -25,6 +25,13 @@ void LegacyResetCallbackAdapter(void *user_data) {
     }
 }
 
+void LegacyUserCallbackAdapter(uint8_t ch, int32_t params, void *user_data) {
+    auto legacy_cb = reinterpret_cast<Psgino::LegacyUserCallback>(user_data);
+    if ( legacy_cb != nullptr ) {
+        legacy_cb(ch, params);
+    }
+}
+
 }
 
 Psgino::Psgino() {
@@ -93,11 +100,18 @@ Psgino::PlayStatus Psgino::GetStatus() {
     }
 }
 
-void Psgino::SetUserCallback(
-        LegacyUserCallback cb
-) {
+void Psgino::SetUserCallback(UserCallback cb, void *user_data) {
 
-    PsgCtrl::set_user_callback(this->slot0, cb);
+    PsgCtrl::set_user_callback(this->slot0, cb, user_data);
+}
+
+void Psgino::SetUserCallback(LegacyUserCallback cb) {
+
+    PsgCtrl::set_user_callback(
+        this->slot0,
+        LegacyUserCallbackAdapter,
+        reinterpret_cast<void*>(cb)
+    );
 }
 
 void Psgino::SetSpeedFactor(uint16_t speed_factor) {
@@ -277,11 +291,18 @@ void PsginoZ::StopSe() {
     this->slot1.gl_info.sys_request.CTRL_REQ_FLAG = 1;
 }
 
-void PsginoZ::SetSeUserCallback(
-        LegacyUserCallback cb
-) {
+void PsginoZ::SetSeUserCallback(UserCallback cb, void *user_data) {
 
-    PsgCtrl::set_user_callback(this->slot1, cb);
+    PsgCtrl::set_user_callback(this->slot1, cb, user_data);
+}
+
+void PsginoZ::SetSeUserCallback(LegacyUserCallback cb) {
+
+    PsgCtrl::set_user_callback(
+        this->slot1,
+        LegacyUserCallbackAdapter,
+        reinterpret_cast<void*>(cb)
+    );
 }
 
 void PsginoZ::SetSeSpeedFactor(uint16_t speed_factor) {

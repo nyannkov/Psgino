@@ -105,6 +105,17 @@ public:
      */
     PlayStatus GetStatus();
 
+
+    /**
+     * @brief Sets a user-defined callback function.
+     * 
+     * This callback function is executed when the @C command within the MML is decoded.
+     * 
+     * @param cb Function pointer for the user callback.
+     * @param user_data User-defined context pointer passed to `cb` callbacks (may be nullptr).
+     */
+    void SetUserCallback(UserCallback cb, void *user_data);
+
     /**
      * @brief Sets a user-defined callback function.
      * 
@@ -112,9 +123,8 @@ public:
      * 
      * @param cb Function pointer for the user callback.
      */
-    void SetUserCallback(
-            LegacyUserCallback cb
-    );
+    [[deprecated("Use SetUserCallback(UserCallback, void *) instead; will be removed in v2.0.0.")]]
+    void SetUserCallback(LegacyUserCallback cb);
 
     /**
      * @brief Completes or exits the primary loop of the PSG processing.
@@ -323,6 +333,7 @@ public:
      */
     PlayStatus GetSeStatus();
 
+
     /**
      * @brief Sets a user-defined callback function specifically for SE.
      * 
@@ -330,9 +341,17 @@ public:
      * 
      * @param cb Function pointer for the user callback.
      */
-    void SetSeUserCallback(
-            LegacyUserCallback cb
-    );
+    void SetSeUserCallback(UserCallback cb, void *user_data);
+
+    /**
+     * @brief Sets a user-defined callback function specifically for SE.
+     * 
+     * This callback function is executed when the @C command within the MML is decoded.
+     * 
+     * @param cb Function pointer for the user callback.
+     */
+    [[deprecated("Use SetSeUserCallback(UserCallback, void *) instead; will be removed in v2.0.0.")]]
+    void SetSeUserCallback(LegacyUserCallback cb);
 
     /**
      * @brief Sets the speed factor specifically for SE playback.

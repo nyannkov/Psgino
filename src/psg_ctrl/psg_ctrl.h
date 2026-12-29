@@ -12,7 +12,7 @@
 #pragma pack(1)
 
 namespace PsgCtrl {
-
+    
     constexpr uint8_t DEFAULT_MML_VERSION           = (1);
     constexpr int16_t NUM_CHANNEL                   = (3);
 
@@ -247,7 +247,8 @@ namespace PsgCtrl {
     };
 
     struct CALLBACK_INFO {
-        void (*user_callback)(uint8_t ch, int32_t param);
+        void (*user_callback)(uint8_t ch, int32_t param, void *user_data);
+        void *user_callback_context;
     };
 
     struct MML_INFO {
@@ -384,7 +385,8 @@ namespace PsgCtrl {
      */
     void set_user_callback(
             SLOT &slot,
-            void (*callback)(uint8_t ch, int32_t param)
+            void (*callback)(uint8_t ch, int32_t param, void *user_data),
+            void *user_data
     );
 
     /**
