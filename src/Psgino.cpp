@@ -36,12 +36,12 @@ void LegacyUserCallbackAdapter(uint8_t ch, int32_t params, void *user_data) {
 
 Psgino::Psgino() {
 
-    this->slot0 = (PsgCtrl::SLOT){};
+    this->slot0 = PsgCtrl::SLOT{};
     this->p_write = nullptr;
     this->p_reset = nullptr;
-    this->ch0 = (PsgCtrl::CHANNEL_INFO){};
-    this->ch1 = (PsgCtrl::CHANNEL_INFO){};
-    this->ch2 = (PsgCtrl::CHANNEL_INFO){};
+    this->ch0 = PsgCtrl::CHANNEL_INFO{};
+    this->ch1 = PsgCtrl::CHANNEL_INFO{};
+    this->ch2 = PsgCtrl::CHANNEL_INFO{};
 }
 
 Psgino::Psgino(
@@ -229,8 +229,8 @@ void Psgino::FinishPrimaryLoop(bool force) {
 
 PsginoZ::PsginoZ() : Psgino() {
 
-    this->slot1 = (PsgCtrl::SLOT){};
-    this->ch0_se = (PsgCtrl::CHANNEL_INFO){};
+    this->slot1 = PsgCtrl::SLOT{};
+    this->ch0_se = PsgCtrl::CHANNEL_INFO{};
     this->reg_mask = 0;
     this->mixer_mask = 0;
 }

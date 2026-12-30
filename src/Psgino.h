@@ -8,6 +8,12 @@
 
 #include "psg_ctrl/psg_ctrl.h"
 
+#if defined(__cplusplus) && (__cplusplus >= 201402L)
+#  define PSGINO_DEPRECATED(msg) [[deprecated(msg)]]
+#else
+#  define PSGINO_DEPRECATED(msg)
+#endif
+
 /**
  * @class Psgino
  * @brief A class for controlling PSG (Programmable Sound Generator) with MML (Music Macro Language) support.
@@ -61,7 +67,7 @@ public:
      * The `reset` function pointer, if provided, will be called during the execution of the `Reset()` method.
      * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
      */
-    [[deprecated("Use Psgino(WriteCallback, ResetCallback, void*, float, uint16_t) instead; will be removed in v2.0.0.")]]
+    PSGINO_DEPRECATED("Use Psgino(WriteCallback, ResetCallback, void*, float, uint16_t) instead; will be removed in v2.0.0.")
     Psgino(
             LegacyWriteCallback write,
             float fs_clock,
@@ -123,7 +129,7 @@ public:
      * 
      * @param cb Function pointer for the user callback.
      */
-    [[deprecated("Use SetUserCallback(UserCallback, void *) instead; will be removed in v2.0.0.")]]
+    PSGINO_DEPRECATED("Use SetUserCallback(UserCallback, void *) instead; will be removed in v2.0.0.")
     void SetUserCallback(LegacyUserCallback cb);
 
     /**
@@ -209,7 +215,7 @@ public:
      * The `reset` function pointer, if provided, will be called during the execution of the `Reset()` method.
      * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
      */
-    [[deprecated("Use Initialize(WriteCallback, ResetCallback, void*, float, uint16_t) instead; will be removed in v2.0.0.")]]
+    PSGINO_DEPRECATED("Use Initialize(WriteCallback, ResetCallback, void*, float, uint16_t) instead; will be removed in v2.0.0.")
     virtual void Initialize(
             LegacyWriteCallback write,
             float fs_clock,
@@ -318,7 +324,7 @@ public:
      * The `reset` function pointer, if provided, will be called during the execution of the `Reset()` method.
      * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
      */
-    [[deprecated("Use PsginoZ(WriteCallback, ResetCallback, void*, float, uint16_t) instead; will be removed in v2.0.0.")]]
+    PSGINO_DEPRECATED("Use PsginoZ(WriteCallback, ResetCallback, void*, float, uint16_t) instead; will be removed in v2.0.0.")
     PsginoZ(
             LegacyWriteCallback write,
             float fs_clock,
@@ -371,7 +377,7 @@ public:
      * 
      * @param cb Function pointer for the user callback.
      */
-    [[deprecated("Use SetSeUserCallback(UserCallback, void *) instead; will be removed in v2.0.0.")]]
+    PSGINO_DEPRECATED("Use SetSeUserCallback(UserCallback, void *) instead; will be removed in v2.0.0.")
     void SetSeUserCallback(LegacyUserCallback cb);
 
     /**
@@ -441,7 +447,7 @@ public:
      * The `reset` function pointer, if provided, will be called during the execution of the `Reset()` method.
      * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
      */
-    [[deprecated("Use Initialize(WriteCallback, ResetCallback, void*, float, uint16_t) instead; will be removed in v2.0.0.")]]
+    PSGINO_DEPRECATED("Use Initialize(WriteCallback, ResetCallback, void*, float, uint16_t) instead; will be removed in v2.0.0.")
     void Initialize(
             LegacyWriteCallback write,
             float fs_clock,
