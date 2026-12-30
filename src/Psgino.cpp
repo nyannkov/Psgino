@@ -38,7 +38,9 @@ Psgino::Psgino() {
 
     this->slot0 = PsgCtrl::SLOT{};
     this->p_write = nullptr;
+    this->p_write_context = nullptr;
     this->p_reset = nullptr;
+    this->p_reset_context = nullptr;
     this->ch0 = PsgCtrl::CHANNEL_INFO{};
     this->ch1 = PsgCtrl::CHANNEL_INFO{};
     this->ch2 = PsgCtrl::CHANNEL_INFO{};
