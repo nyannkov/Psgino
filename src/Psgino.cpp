@@ -81,7 +81,7 @@ void Psgino::Stop() {
     this->slot0.gl_info.sys_request.CTRL_REQ_FLAG = 1;
 }
 
-Psgino::PlayStatus Psgino::GetStatus() {
+Psgino::PlayStatus Psgino::GetStatus() const {
 
     switch ( this->slot0.gl_info.sys_status.CTRL_STAT ) {
 
@@ -95,7 +95,6 @@ Psgino::PlayStatus Psgino::GetStatus() {
         return Psgino::PlayEnd;
 
     default:
-        this->Stop();
         return Psgino::PlayStop;
     }
 }
@@ -237,22 +236,22 @@ PsginoZ::PsginoZ() : Psgino() {
 }
 
 PsginoZ::PsginoZ(
+        WriteCallback write,
+        ResetCallback reset,
+        void *user_data,
+        float fs_clock,
+        uint16_t proc_freq
+) {
+    PsginoZ::Initialize(write, reset, user_data, fs_clock, proc_freq);
+}
+
+PsginoZ::PsginoZ(
         LegacyWriteCallback write,
         float fs_clock,
         uint16_t proc_freq,
         LegacyResetCallback reset
-) : Psgino(write, fs_clock, proc_freq, reset) {
-
-    PsgCtrl::init_slot(
-            this->slot1,
-            (uint32_t)(fs_clock*100+0.5F),
-            proc_freq,
-            true,
-            &this->ch0_se
-    );
-
-    this->reg_mask = 0;
-    this->mixer_mask = 0;
+) {
+    PsginoZ::Initialize(write, fs_clock, proc_freq, reset);
 }
 
 void PsginoZ::SetSeMML(const char *mml, uint16_t mode) {
@@ -260,7 +259,7 @@ void PsginoZ::SetSeMML(const char *mml, uint16_t mode) {
     PsgCtrl::set_mml(this->slot1, mml, mode);
 }
 
-PsginoZ::PlayStatus PsginoZ::GetSeStatus() {
+PsginoZ::PlayStatus PsginoZ::GetSeStatus() const {
 
     switch ( this->slot1.gl_info.sys_status.CTRL_STAT ) {
 
@@ -274,7 +273,6 @@ PsginoZ::PlayStatus PsginoZ::GetSeStatus() {
         return Psgino::PlayEnd;
 
     default:
-        this->StopSe();
         return Psgino::PlayStop;
     }
 }
@@ -323,6 +321,28 @@ void PsginoZ::ShiftSeFrequency(int16_t shift_degrees) {
 int16_t PsginoZ::GetSeFrequencyShiftDegrees() const {
 
     return this->slot1.gl_info.shift_degrees;
+}
+
+void PsginoZ::Initialize(
+        WriteCallback write,
+        ResetCallback reset,
+        void *user_data,
+        float fs_clock,
+        uint16_t proc_freq
+) {
+
+    Psgino::Initialize(write, reset, user_data, fs_clock, proc_freq);
+
+    PsgCtrl::init_slot(
+            this->slot1,
+            (uint32_t)(fs_clock*100+0.5F),
+            proc_freq,
+            true,
+            &this->ch0_se
+    );
+
+    this->reg_mask = 0;
+    this->mixer_mask = 0;
 }
 
 void PsginoZ::Initialize(

@@ -103,7 +103,7 @@ public:
      * 
      * @return Current playback status.
      */
-    PlayStatus GetStatus();
+    PlayStatus GetStatus() const;
 
 
     /**
@@ -291,6 +291,26 @@ public:
      * @brief Parameterized constructor for PsginoZ.
      * 
      * @param write Function pointer for writing data to the PSG.
+     * @param reset Function pointer for resetting the PSG.
+     * @param user_data User-defined context pointer passed to `write` and `reset` callbacks (may be nullptr).
+     * @param fs_clock The system clock frequency of the PSG.
+     * @param proc_freq The processing frequency in Hertz (Hz), default is `PsgCtrl::DEFAULT_PROC_FREQ`.
+     * 
+     * The `reset` function pointer, if provided, will be called during the execution of the `Reset()` method.
+     * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
+     */
+    PsginoZ(
+            WriteCallback write,
+            ResetCallback reset,
+            void *user_data,
+            float fs_clock,
+            uint16_t proc_freq = PsgCtrl::DEFAULT_PROC_FREQ
+    );
+
+    /**
+     * @brief Parameterized constructor for PsginoZ.
+     * 
+     * @param write Function pointer for writing data to the PSG.
      * @param fs_clock The system clock frequency of the PSG.
      * @param proc_freq The processing frequency in Hertz (Hz), default is `PsgCtrl::DEFAULT_PROC_FREQ`.
      * @param reset Function pointer for resetting the PSG (default is nullptr).
@@ -298,6 +318,7 @@ public:
      * The `reset` function pointer, if provided, will be called during the execution of the `Reset()` method.
      * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
      */
+    [[deprecated("Use PsginoZ(WriteCallback, ResetCallback, void*, float, uint16_t) instead; will be removed in v2.0.0.")]]
     PsginoZ(
             LegacyWriteCallback write,
             float fs_clock,
@@ -331,7 +352,7 @@ public:
      * 
      * @return Current SE playback status.
      */
-    PlayStatus GetSeStatus();
+    PlayStatus GetSeStatus() const;
 
 
     /**
@@ -393,6 +414,26 @@ public:
      * @brief Initializes the PSG with the given parameters, specifically for SE.
      * 
      * @param write Function pointer for writing data to the PSG.
+     * @param reset Function pointer for resetting the PSG.
+     * @param user_data User-defined context pointer passed to `write` and `reset` callbacks (may be nullptr).
+     * @param fs_clock The system clock frequency of the PSG.
+     * @param proc_freq The processing frequency in Hertz (Hz), default is `PsgCtrl::DEFAULT_PROC_FREQ`.
+     * 
+     * The `reset` function pointer, if provided, will be called during the execution of the `Reset()` method.
+     * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
+     */
+    void Initialize(
+            WriteCallback write,
+            ResetCallback reset,
+            void *user_data,
+            float fs_clock,
+            uint16_t proc_freq = PsgCtrl::DEFAULT_PROC_FREQ
+    ) override;
+
+    /**
+     * @brief Initializes the PSG with the given parameters, specifically for SE.
+     * 
+     * @param write Function pointer for writing data to the PSG.
      * @param fs_clock The system clock frequency of the PSG.
      * @param proc_freq The processing frequency in Hertz (Hz), default is `PsgCtrl::DEFAULT_PROC_FREQ`.
      * @param reset Function pointer for resetting the PSG (default is nullptr).
@@ -400,6 +441,7 @@ public:
      * The `reset` function pointer, if provided, will be called during the execution of the `Reset()` method.
      * Register this function if you want to perform a hardware reset of the PSG during `Reset()`.
      */
+    [[deprecated("Use Initialize(WriteCallback, ResetCallback, void*, float, uint16_t) instead; will be removed in v2.0.0.")]]
     void Initialize(
             LegacyWriteCallback write,
             float fs_clock,
