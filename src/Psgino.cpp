@@ -5,21 +5,62 @@
  */
 #include "Psgino.h"
 
+namespace {
+
+void LegacyWriteCallbackAdapter(
+    uint8_t addr,
+    uint8_t data,
+    void *user_data
+) {
+    auto legacy_cb = reinterpret_cast<Psgino::LegacyWriteCallback>(user_data);
+    if ( legacy_cb != nullptr ) {
+        legacy_cb(addr, data);
+    }
+}
+
+void LegacyResetCallbackAdapter(void *user_data) {
+    auto legacy_cb = reinterpret_cast<Psgino::LegacyResetCallback>(user_data);
+    if ( legacy_cb != nullptr ) {
+        legacy_cb();
+    }
+}
+
+void LegacyUserCallbackAdapter(uint8_t ch, int32_t params, void *user_data) {
+    auto legacy_cb = reinterpret_cast<Psgino::LegacyUserCallback>(user_data);
+    if ( legacy_cb != nullptr ) {
+        legacy_cb(ch, params);
+    }
+}
+
+}
+
 Psgino::Psgino() {
 
-    this->slot0 = (PsgCtrl::SLOT){};
+    this->slot0 = PsgCtrl::SLOT{};
     this->p_write = nullptr;
+    this->p_write_context = nullptr;
     this->p_reset = nullptr;
-    this->ch0 = (PsgCtrl::CHANNEL_INFO){};
-    this->ch1 = (PsgCtrl::CHANNEL_INFO){};
-    this->ch2 = (PsgCtrl::CHANNEL_INFO){};
+    this->p_reset_context = nullptr;
+    this->ch0 = PsgCtrl::CHANNEL_INFO{};
+    this->ch1 = PsgCtrl::CHANNEL_INFO{};
+    this->ch2 = PsgCtrl::CHANNEL_INFO{};
 }
 
 Psgino::Psgino(
-        void (*write)(uint8_t addr, uint8_t data),
+        WriteCallback write,
+        ResetCallback reset,
+        void *user_data,
+        float fs_clock,
+        uint16_t proc_freq
+) {
+    Psgino::Initialize(write, reset, user_data, fs_clock, proc_freq);
+}
+
+Psgino::Psgino(
+        LegacyWriteCallback write,
         float fs_clock,
         uint16_t proc_freq,
-        void (*reset)()
+        LegacyResetCallback reset
 ) {
 
     Psgino::Initialize(write, fs_clock, proc_freq, reset);
@@ -42,7 +83,7 @@ void Psgino::Stop() {
     this->slot0.gl_info.sys_request.CTRL_REQ_FLAG = 1;
 }
 
-Psgino::PlayStatus Psgino::GetStatus() {
+Psgino::PlayStatus Psgino::GetStatus() const {
 
     switch ( this->slot0.gl_info.sys_status.CTRL_STAT ) {
 
@@ -56,16 +97,22 @@ Psgino::PlayStatus Psgino::GetStatus() {
         return Psgino::PlayEnd;
 
     default:
-        this->Stop();
         return Psgino::PlayStop;
     }
 }
 
-void Psgino::SetUserCallback(
-        void (*cb)(uint8_t ch, int32_t params)
-) {
+void Psgino::SetUserCallback(UserCallback cb, void *user_data) {
 
-    PsgCtrl::set_user_callback(this->slot0, cb);
+    PsgCtrl::set_user_callback(this->slot0, cb, user_data);
+}
+
+void Psgino::SetUserCallback(LegacyUserCallback cb) {
+
+    PsgCtrl::set_user_callback(
+        this->slot0,
+        LegacyUserCallbackAdapter,
+        reinterpret_cast<void*>(cb)
+    );
 }
 
 void Psgino::SetSpeedFactor(uint16_t speed_factor) {
@@ -89,14 +136,42 @@ int16_t Psgino::GetFrequencyShiftDegrees() const {
 }
 
 void Psgino::Initialize(
-        void (*write)(uint8_t addr, uint8_t data),
+        WriteCallback write,
+        ResetCallback reset,
+        void *user_data,
         float fs_clock,
-        uint16_t proc_freq,
-        void (*reset)()
+        uint16_t proc_freq
 ) {
 
     this->p_write = write;
+    this->p_write_context = user_data;
+
     this->p_reset = reset;
+    this->p_reset_context = user_data;
+
+    PsgCtrl::init_slot(
+            this->slot0,
+            (uint32_t)(fs_clock*100+0.5F),
+            proc_freq,
+            false,
+            &this->ch0,
+            &this->ch1,
+            &this->ch2
+    );
+}
+
+void Psgino::Initialize(
+        LegacyWriteCallback write,
+        float fs_clock,
+        uint16_t proc_freq,
+        LegacyResetCallback reset
+) {
+    this->p_write = LegacyWriteCallbackAdapter;
+    this->p_write_context = reinterpret_cast<void*>(write);
+
+    this->p_reset = LegacyResetCallbackAdapter;
+    this->p_reset_context = reinterpret_cast<void*>(reset);
+
     PsgCtrl::init_slot(
             this->slot0,
             (uint32_t)(fs_clock*100+0.5F),
@@ -117,7 +192,7 @@ void Psgino::Proc() {
 
             if ( ( (this->slot0.psg_reg.flags_addr >> addr) & 0x1 ) != 0 ) {
 
-                this->p_write(addr, this->slot0.psg_reg.data[addr]);
+                this->p_write(addr, this->slot0.psg_reg.data[addr], this->p_write_context);
             }
         }
     }
@@ -132,14 +207,14 @@ void Psgino::Reset() {
 
     if ( this->p_reset != nullptr ) {
 
-        this->p_reset();
+        this->p_reset(this->p_reset_context);
     }
 
     if ( this->p_write != nullptr ) {
 
         for ( uint8_t addr = 0; addr <= 0xF; addr++ ) {
 
-            this->p_write(addr, (addr == 0x7) ? 0x3F : 0x00);
+            this->p_write(addr, (addr == 0x7) ? 0x3F : 0x00, this->p_write_context);
         }
     }
 }
@@ -156,29 +231,29 @@ void Psgino::FinishPrimaryLoop(bool force) {
 
 PsginoZ::PsginoZ() : Psgino() {
 
-    this->slot1 = (PsgCtrl::SLOT){};
-    this->ch0_se = (PsgCtrl::CHANNEL_INFO){};
+    this->slot1 = PsgCtrl::SLOT{};
+    this->ch0_se = PsgCtrl::CHANNEL_INFO{};
     this->reg_mask = 0;
     this->mixer_mask = 0;
 }
 
 PsginoZ::PsginoZ(
-        void (*write)(uint8_t addr, uint8_t data),
+        WriteCallback write,
+        ResetCallback reset,
+        void *user_data,
+        float fs_clock,
+        uint16_t proc_freq
+) {
+    PsginoZ::Initialize(write, reset, user_data, fs_clock, proc_freq);
+}
+
+PsginoZ::PsginoZ(
+        LegacyWriteCallback write,
         float fs_clock,
         uint16_t proc_freq,
-        void (*reset)()
-) : Psgino(write, fs_clock, proc_freq, reset) {
-
-    PsgCtrl::init_slot(
-            this->slot1,
-            (uint32_t)(fs_clock*100+0.5F),
-            proc_freq,
-            true,
-            &this->ch0_se
-    );
-
-    this->reg_mask = 0;
-    this->mixer_mask = 0;
+        LegacyResetCallback reset
+) {
+    PsginoZ::Initialize(write, fs_clock, proc_freq, reset);
 }
 
 void PsginoZ::SetSeMML(const char *mml, uint16_t mode) {
@@ -186,7 +261,7 @@ void PsginoZ::SetSeMML(const char *mml, uint16_t mode) {
     PsgCtrl::set_mml(this->slot1, mml, mode);
 }
 
-PsginoZ::PlayStatus PsginoZ::GetSeStatus() {
+PsginoZ::PlayStatus PsginoZ::GetSeStatus() const {
 
     switch ( this->slot1.gl_info.sys_status.CTRL_STAT ) {
 
@@ -200,7 +275,6 @@ PsginoZ::PlayStatus PsginoZ::GetSeStatus() {
         return Psgino::PlayEnd;
 
     default:
-        this->StopSe();
         return Psgino::PlayStop;
     }
 }
@@ -217,11 +291,18 @@ void PsginoZ::StopSe() {
     this->slot1.gl_info.sys_request.CTRL_REQ_FLAG = 1;
 }
 
-void PsginoZ::SetSeUserCallback(
-        void (*cb)(uint8_t ch, int32_t params)
-) {
+void PsginoZ::SetSeUserCallback(UserCallback cb, void *user_data) {
 
-    PsgCtrl::set_user_callback(this->slot1, cb);
+    PsgCtrl::set_user_callback(this->slot1, cb, user_data);
+}
+
+void PsginoZ::SetSeUserCallback(LegacyUserCallback cb) {
+
+    PsgCtrl::set_user_callback(
+        this->slot1,
+        LegacyUserCallbackAdapter,
+        reinterpret_cast<void*>(cb)
+    );
 }
 
 void PsginoZ::SetSeSpeedFactor(uint16_t speed_factor) {
@@ -245,10 +326,32 @@ int16_t PsginoZ::GetSeFrequencyShiftDegrees() const {
 }
 
 void PsginoZ::Initialize(
-        void (*write)(uint8_t addr, uint8_t data),
+        WriteCallback write,
+        ResetCallback reset,
+        void *user_data,
+        float fs_clock,
+        uint16_t proc_freq
+) {
+
+    Psgino::Initialize(write, reset, user_data, fs_clock, proc_freq);
+
+    PsgCtrl::init_slot(
+            this->slot1,
+            (uint32_t)(fs_clock*100+0.5F),
+            proc_freq,
+            true,
+            &this->ch0_se
+    );
+
+    this->reg_mask = 0;
+    this->mixer_mask = 0;
+}
+
+void PsginoZ::Initialize(
+        LegacyWriteCallback write,
         float fs_clock,
         uint16_t proc_freq,
-        void (*reset)()
+        LegacyResetCallback reset
 ) {
 
     Psgino::Initialize(write, fs_clock, proc_freq, reset);
@@ -313,11 +416,11 @@ void PsginoZ::Proc() {
 
             if ( ( this->slot1.psg_reg.flags_addr & (1<<i) ) != 0 ) {
 
-                this->p_write(i, (i==0x7) ? mixer : this->slot1.psg_reg.data[i]);
+                this->p_write(i, (i==0x7) ? mixer : this->slot1.psg_reg.data[i], this->p_write_context);
 
             } else if ( ( masked_flags_addr & (1<<i) ) != 0 ) {
 
-                this->p_write(i, (i==0x7) ? mixer : this->slot0.psg_reg.data[i]);
+                this->p_write(i, (i==0x7) ? mixer : this->slot0.psg_reg.data[i], this->p_write_context);
 
             } else {
             }

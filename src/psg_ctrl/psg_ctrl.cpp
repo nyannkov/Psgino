@@ -1988,7 +1988,11 @@ namespace {
 
             if ( slot.cb_info.user_callback ) {
 
-                slot.cb_info.user_callback(ch, param);
+                slot.cb_info.user_callback(
+                    ch,
+                    param,
+                    slot.cb_info.user_callback_context
+                );
             }
             break;
 
@@ -2264,7 +2268,7 @@ namespace {
 
     void reset_ch_info(CHANNEL_INFO *p_ch_info) {
 
-        *p_ch_info = (CHANNEL_INFO){};
+        *p_ch_info = CHANNEL_INFO{};
         p_ch_info->tone.tempo = DEFAULT_TEMPO;
         p_ch_info->tone.note_len = DEFAULT_NOTE_LENGTH;
         p_ch_info->tone.OCTAVE = DEFAULT_OCTAVE-1;
@@ -2331,7 +2335,7 @@ namespace {
 
         CHANNEL_INFO *p_list[NUM_CHANNEL] = { p_ch0, p_ch1, p_ch2 };
 
-        slot = (SLOT){};
+        slot = SLOT{};
 
         slot.gl_info.s_clock = s_clock;
         slot.gl_info.sys_status.REVERSE = reverse ? 1 : 0;
@@ -2340,6 +2344,7 @@ namespace {
         slot.gl_info.speed_factor = DEFAULT_SPEED_FACTOR;
 
         slot.cb_info.user_callback = nullptr;
+        slot.cb_info.user_callback_context = nullptr;
 
         for ( uint8_t i = 0; i < NUM_CHANNEL; i++ ) {
 
@@ -2419,10 +2424,12 @@ namespace {
 
     void set_user_callback(
             SLOT &slot,
-            void (*callback)(uint8_t ch, int32_t param)
+            void (*callback)(uint8_t ch, int32_t param, void *user_data),
+            void *user_data
     ) {
 
         slot.cb_info.user_callback = callback;
+        slot.cb_info.user_callback_context = user_data;
     }
 
     void reset(SLOT &slot) {
@@ -2444,7 +2451,7 @@ namespace {
         slot.gl_info.sys_request.FIN_PRI_LOOP_REQ = FIN_PRI_LOOP_REQ_NORMAL;
         slot.gl_info.sys_request.FIN_PRI_LOOP_REQ_FLAG = 0;
 
-        slot.gl_info.noise_info = (NOISE_INFO){};
+        slot.gl_info.noise_info = NOISE_INFO{};
         slot.gl_info.noise_info.SWEEP_STAT = NOISE_SWEEP_STAT_STOP;
 
         reset_psg(slot.psg_reg);

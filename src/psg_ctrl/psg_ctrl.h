@@ -12,7 +12,7 @@
 #pragma pack(1)
 
 namespace PsgCtrl {
-
+    
     constexpr uint8_t DEFAULT_MML_VERSION           = (1);
     constexpr int16_t NUM_CHANNEL                   = (3);
 
@@ -247,7 +247,8 @@ namespace PsgCtrl {
     };
 
     struct CALLBACK_INFO {
-        void (*user_callback)(uint8_t ch, int32_t param);
+        void (*user_callback)(uint8_t ch, int32_t param, void *user_data);
+        void *user_callback_context;
     };
 
     struct MML_INFO {
@@ -379,12 +380,14 @@ namespace PsgCtrl {
      *
      * @param slot Reference to the SLOT structure.
      * @param callback Pointer to the callback function that takes a channel and a parameter.
+     * @param user_data User-defined context pointer passed to `callback` callbacks (may be nullptr).
      *
      * This callback is invoked when the @C command is decoded.
      */
     void set_user_callback(
             SLOT &slot,
-            void (*callback)(uint8_t ch, int32_t param)
+            void (*callback)(uint8_t ch, int32_t param, void *user_data),
+            void *user_data
     );
 
     /**
