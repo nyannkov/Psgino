@@ -2344,6 +2344,7 @@ namespace {
         slot.gl_info.speed_factor = DEFAULT_SPEED_FACTOR;
 
         slot.cb_info.user_callback = nullptr;
+        slot.cb_info.user_callback_context = nullptr;
 
         for ( uint8_t i = 0; i < NUM_CHANNEL; i++ ) {
 
