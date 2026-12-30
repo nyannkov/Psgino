@@ -380,6 +380,7 @@ namespace PsgCtrl {
      *
      * @param slot Reference to the SLOT structure.
      * @param callback Pointer to the callback function that takes a channel and a parameter.
+     * @param user_data User-defined context pointer passed to `callback` callbacks (may be nullptr).
      *
      * This callback is invoked when the @C command is decoded.
      */

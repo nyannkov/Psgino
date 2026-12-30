@@ -367,6 +367,7 @@ public:
      * This callback function is executed when the @C command within the MML is decoded.
      * 
      * @param cb Function pointer for the user callback.
+     * @param user_data User-defined context pointer passed to `cb` callbacks (may be nullptr).
      */
     void SetSeUserCallback(UserCallback cb, void *user_data);
 
